@@ -302,22 +302,265 @@ https://www.kaggle.com/code/rehanlukejacob/task-4-anomaly-detection-g-flix-user-
 
 ---
  
-&gt;                         Task 2: API
+&gt;                         TASK 6: Battle-Test Your Model- SVM Noise 
 
-Objectives met:
+Objective:
 
-* Understood the working of an API, its applications and its requirements for the current generation
-* Understood that API’s function similar to waiters at a restaurant( an interesting analogy) where they transmit requests from the host to servers and databases and return the desired output based on host input
-* Was able to successfully code and execute a weather app
+Evaluate how an SVM classifier’s performance degrades under increasing Gaussian noise and identify the threshold where it begins to fail.
 
-<br />
-Issues faced:
+Dataset
 
-* Was unable to open the index.html from vscode on live server. Solved this issue by downloading live server extension from marketplace on vscode
+-	Red Wine Quality Dataset
+-	1599 samples
+-	11 physicochemical features
+-	Target converted to binary classification:
+o	quality ≥ 6 → Good (1)
+o	quality < 6 → Bad (0)
 
-![]( https://github.com/Rehanljacob/Marvel-Level-0-/blob/main/task%202_%20screenshot.jpg?raw=true)
+Methodology
+
+-	Preprocessed data and confirmed no missing values
+-	Converted regression target to binary classification
+-	Performed stratified train-test split
+-	Applied StandardScaler (SVM is distance-based)
+-	Trained baseline SVM on clean data
+-	Added Gaussian noise at 0%, 1%, 5%, 10%, and 20%
+-	Retrained and evaluated at each level
+-	Recorded accuracy, precision, recall, and F1 score
+-	Analyzed performance degradation
+ 
+
+Results Summary:
+| Noise Level | Accuracy | Precision | Recall | F1 Score |
+|------------|----------|-----------|--------|----------|
+| 0.00       | 0.7625   | 0.8146    | 0.7193 | 0.7640   |
+| 0.01       | 0.7594   | 0.8052    | 0.7251 | 0.7631   |
+| 0.05       | 0.7563   | 0.8079    | 0.7135 | 0.7578   |
+| 0.10       | 0.7531   | 0.7949    | 0.7251 | 0.7584   |
+| 0.20       | 0.7500   | 0.7862    | 0.7310 | 0.7576   |
+
+Key Insights
+- Clean data produced the strongest performance baseline.
+- Low noise (1–5%) caused minimal degradation.
+- Performance declined steadily beyond 10% noise.
+- Even at 20% noise, the model degraded gradually rather than collapsing.
+
+Conclusion:
+
+The SVM demonstrated moderate robustness, with graceful performance degradation as noise increased. This highlights the importance of stress-testing models before real-world deployment.
+
+Kaggle notebook: https://www.kaggle.com/code/rehanlukejacob/task-6-svm-noise-robustness-red-wine-quality
+
+<iframe src="https://www.kaggle.com/embed/rehanlukejacob/task-6-svm-noise-robustness-red-wine-quality?kernelSessionId=300413690" height="800" style="margin: 0 auto; width: 100%; max-width: 950px;" frameborder="0" scrolling="auto" title="Task 6: SVM Noise Robustness (Red Wine Quality)"></iframe>
 
 ---
+&gt;                         Task 5: Logistic Regression from Scratch
+
+Objective
+
+-	Implement Logistic Regression manually
+-	Compare with scikit-learn’s implementation
+-	Evaluate using classification metrics
+
+Dataset
+
+-	Framingham Heart Study Dataset (4238 × 16)
+-	Target: TenYearCHD
+-	0 → No heart disease
+-	1 → Heart disease within 10 years
+
+Workflow
+
+-	Inspected dataset using info(), describe(), and missing value checks
+-	Found missing values in features like glucose, BMI, totChol, education
+-	Applied median imputation (robust to outliers)
+-	Separated features (X) and target (y)
+-	Performed stratified 80–20 split
+-	Applied StandardScaler
+
+Implementation From Scratch
+
+-	Implemented sigmoid function
+-	Initialized weights and bias
+-	Computed gradients manually
+-	Trained using gradient descent
+-	Used 0.5 threshold for predictions
+
+Using scikit-learn
+
+-	LogisticRegression(solver='lbfgs', max_iter=1000)
+-	Trained on same preprocessed data
+
+RESULTS:
+
+| Model         | Accuracy | Precision | Recall | F1 Score |
+|--------------|----------|-----------|--------|----------|
+| From Scratch | 0.8526   | 0.6250    | 0.0775 | 0.1379   |
+| Sklearn      | 0.8479   | 0.5000    | 0.0698 | 0.1224   |
+
+Errors & Learnings
+
+-	NaN errors due to missing values → fixed with median imputation
+-	Initial instability from high learning rate → adjusted for convergence
+-	High accuracy but very low recall → dataset is highly imbalanced
+-	Learned why accuracy is misleading in medical prediction problems
+-	Understood the importance of minimizing False Negatives
+
+Kaggle notebook:https://www.kaggle.com/code/rehanlukejacob/task-5-logistic-regression-from-scratch
+
+
+<iframe src="https://www.kaggle.com/embed/rehanlukejacob/task-5-logistic-regression-from-scratch?kernelSessionId=300420140" height="800" style="margin: 0 auto; width: 100%; max-width: 950px;" frameborder="0" scrolling="auto" title="TASK 5 : Logistic Regression from Scratch"></iframe>
+
+---
+
+&gt;                         Task 7: Fairness Meets Functionality
+
+Objective
+- Implement an ID3 Decision Tree from scratch
+- Evaluate model performance and feature influence
+- Assess fairness across gender and age
+- Examine how bias can arise through proxy variables
+
+Dataset
+- Utrecht Fairness Recruitment Dataset (2025)
+- 225 rows × 21 columns
+- Target: Should-hire (binary)
+- Sensitive attributes: gender, age
+- Columns labeled as (feature), (feature, sensitive), and (hidden — excluded from training)
+
+Data Preparation
+- Inspected structure using info(), columns, isnull()
+- Removed hidden/internal columns
+- Renamed key columns (age, gender, hired, test_result, lives_near)
+- Selected explainable feature subset:
+1. test_result
+2. lives_near
+3. A1(testresult)
+4. A2(testresult,30under)
+5. A3(Age,Gender,test)
+- Excluded age and gender from training; used only for fairness evaluation
+
+
+ID3 Decision Tree (From Scratch)
+- Implemented entropy, information gain, feature selection, and recursive tree building
+- Applied depth limitation to reduce overfitting
+- Root node: test_result (highest information gain)
+
+Model Performance
+| Metric    | Value  |
+|-----------|--------|
+| Accuracy  | ~81%   |
+| Precision | ~73%   |
+| Recall    | ~69%   |
+| F1 Score  | ~71%   |
+
+Model showed balanced predictive behavior across classes.
+
+Feature Influence
+- Most influential: test_result (job-relevant)
+- Secondary features:
+1.	lives_near (possible socioeconomic proxy)
+2.	A3(Age,Gender,test) (demographic proxy)
+- Proxy variables introduced indirect bias despite excluding sensitive attributes
+
+Fairness Analysis
+Demographic Parity
+| Category | Group   | Hire Rate |
+|----------|--------|-----------|
+| Gender   | Female | ~16%      |
+| Gender   | Male   | ~39%      |
+| Age      | <25    | ~68%      |
+| Age      | 25–35  | ~48%      |
+| Age      | 35+    | ~11%      |
+Hiring outcomes were not independent of gender or age.
+
+Equal Opportunity
+
+| Category | Group   | TPR (True Positive Rate) |
+|----------|--------|--------------------------|
+| Gender   | Female | ~53%                     |
+| Gender   | Male   | ~73%                     |
+| Age      | <25    | ~91%                     |
+| Age      | 25–35  | ~79%                     |
+| Age      | 35+    | ~35%                     |
+Even among qualified candidates, older and female applicants were disadvantaged.
+
+Issues & Learnings
+- Multiple target-like columns required careful selection
+- Removing sensitive features alone does not ensure fairness
+- Proxy features can encode demographic bias
+- Fairness metrics are essential alongside accuracy
+Key Takeaways
+- Decision trees are interpretable but not inherently fair
+- Accuracy does not guarantee ethical decision-making
+
+Kaggle notebook: https://www.kaggle.com/code/rehanlukejacob/task-7-fairness-meets-functionality
+
+<iframe src="https://www.kaggle.com/embed/rehanlukejacob/task-7-fairness-meets-functionality?kernelSessionId=300431695" height="800" style="margin: 0 auto; width: 100%; max-width: 950px;" frameborder="0" scrolling="auto" title="TASK 7 : Fairness Meets Functionality"></iframe>
+
+---
+
+&gt;                         Task 1: Machine Learning Onramp – MATLAB
+
+Platform: MATLAB Academy
+Course Completed: Machine Learning Onramp
+
+Certificate:
+https://matlabacademy.mathworks.com/progress/share/certificate.html?id=27c80074-83d0-43f2-898b-6d4fdbad9dea&
+![]( https://github.com/Rehanljacob/Marvel-Level-1-/blob/main/Course%20certificate.jpg?raw=true)
+
+Objective:
+
+To understand the end-to-end machine learning workflow in MATLAB, including data handling, feature extraction, labeling, and preparation for supervised classification.
+
+Workflow Learned:
+
+The course covered the standard ML pipeline:
+
+![]( https://github.com/Rehanljacob/Marvel-Level-1-/blob/main/pipeline.png?raw=true)
+
+Key Implementation
+1. Data Import & Visualization
+- Used readtable() to import handwritten letter data.
+- Plotted X–Y coordinates to visualize letter shapes.
+- Used axis() for consistent scaling.
+2. Handling Multiple Files
+- Used datastore("*.txt") to manage multiple samples.
+- Used read() and readall() to load data.
+- Applied functions to entire datasets using transform().
+3. Feature Extraction
+Extracted meaningful features:
+-	Time to write
+-	Letter height & width
+-	Initial and final pen positions
+-	Number of strokes (using missing pressure values)
+Combined features into a structured table for model input.
+4. Function Automation
+Created a custom function:
+- function features = extractLetterFeatures(letter)
+- Applied it to all files using:
+- featds = transform(letterds,@extractLetterFeatures);
+5. Label Preparation
+- Extracted letter labels from filenames using extractBetween().
+- Converted labels into categorical variables for classification.
+
+Skills Gained
+-	Data handling using MATLAB tables and datastores
+-	Feature engineering from raw signals
+-	Automating preprocessing pipelines
+-	Preparing labeled datasets for supervised learning
+-	Understanding MATLAB’s ML workflow compared to Python
+
+Conclusion
+
+
+The course provided practical exposure to building a complete supervised learning pipeline in MATLAB.
+
+---
+
+
+ 
+
  
 ![](https://github.com/Rehanljacob/HARVEST-resources/blob/main/end%20title%20590.jpg?raw=true)
 
